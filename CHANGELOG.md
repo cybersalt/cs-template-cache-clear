@@ -2,7 +2,7 @@
 
 All notable changes to Cybersalt Template Cache Clear.
 
-## Unreleased (1.0.0)
+## 1.0.0 (2026-12-03)
 
 ### 🚀 New
 - **Clear cache on save**: empties Joomla's page cache when a site template style is saved (Save and Save & Close), so visitors see the change on their next page load.
@@ -10,6 +10,11 @@ All notable changes to Cybersalt Template Cache Clear.
 - **Per-style switch**: a **Cache** tab with a **Clear cache on save** switch (on by default) on every site template style. A template can declare its own `clearcacheonsave` field instead.
 - **Message after clearing** (can be turned off), shown when the System - Page Cache plugin is on.
 - Covers saves made through the Web Services API and the front-end Template Settings screen.
+- **17 languages**: English plus Czech, Dutch, French, German, Greek, Italian, Japanese, Norwegian (Bokmål and Nynorsk), Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Swedish and Turkish.
+- **Updates through Joomla**: update server and Changelog button served by Release Manager on cybersalt.com.
+
+### 🔒 Security
+- Security review before release: no issues found. The plugin only acts after Joomla's own permission and token checks, the added switch only stores 0 or 1, and all database queries use bound integers.
 
 ### 📦 Build
 - `build.ps1` builds the package with 7-Zip and writes the integrity file list.

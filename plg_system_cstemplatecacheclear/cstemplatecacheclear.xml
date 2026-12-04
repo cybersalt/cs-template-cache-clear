@@ -21,7 +21,45 @@
     <languages folder="language">
         <language tag="en-GB">en-GB/plg_system_cstemplatecacheclear.ini</language>
         <language tag="en-GB">en-GB/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="nl-NL">nl-NL/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="nl-NL">nl-NL/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="de-DE">de-DE/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="de-DE">de-DE/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="es-ES">es-ES/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="es-ES">es-ES/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="fr-FR">fr-FR/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="fr-FR">fr-FR/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="it-IT">it-IT/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="it-IT">it-IT/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="pt-BR">pt-BR/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="pt-BR">pt-BR/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="ru-RU">ru-RU/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="ru-RU">ru-RU/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="pl-PL">pl-PL/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="pl-PL">pl-PL/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="ja-JP">ja-JP/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="ja-JP">ja-JP/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="zh-CN">zh-CN/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="zh-CN">zh-CN/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="tr-TR">tr-TR/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="tr-TR">tr-TR/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="el-GR">el-GR/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="el-GR">el-GR/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="cs-CZ">cs-CZ/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="cs-CZ">cs-CZ/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="sv-SE">sv-SE/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="sv-SE">sv-SE/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="nb-NO">nb-NO/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="nb-NO">nb-NO/plg_system_cstemplatecacheclear.sys.ini</language>
+        <language tag="nn-NO">nn-NO/plg_system_cstemplatecacheclear.ini</language>
+        <language tag="nn-NO">nn-NO/plg_system_cstemplatecacheclear.sys.ini</language>
     </languages>
+
+    <updateservers>
+        <server type="extension" priority="1" name="Cybersalt Template Cache Clear Updates">https://www.cybersalt.com/index.php?option=com_csreleasemanager&amp;task=api.updatexml&amp;format=raw&amp;element=cstemplatecacheclear</server>
+    </updateservers>
+
+    <changelogurl>https://www.cybersalt.com/index.php?option=com_csreleasemanager&amp;task=api.changelogxml&amp;format=raw&amp;element=cstemplatecacheclear</changelogurl>
 
     <config>
         <fields name="params">

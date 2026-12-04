@@ -42,7 +42,7 @@ A style saved before the switch existed has no value and is treated as **on**.
 
 ## Installation
 
-1. Download the latest release ZIP file.
+1. Download the latest release ZIP file from [cybersalt.com](https://www.cybersalt.com/extensions/template-cache-clear). Documentation: [docs.cybersalt.com](https://docs.cybersalt.com/extensions/template-cache-clear).
 2. In Joomla admin, go to **System, Install, Extensions** and upload it.
 3. That's it: the plugin switches itself on. Open any site template style to see the **Cache** tab.
 
