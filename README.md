@@ -1,4 +1,4 @@
-# Cybersalt Template Cache Clear
+# CS Style Cache Clear
 
 A tiny Joomla 5 and Joomla 6 system plugin that empties Joomla's page cache when a site template style is saved or made the default, so visitors see the change on their next page load instead of when the cached pages expire (15 minutes by default).
 

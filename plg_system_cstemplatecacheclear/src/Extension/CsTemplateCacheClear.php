@@ -16,8 +16,10 @@ use Joomla\CMS\Cache\CacheControllerFactoryAwareInterface;
 use Joomla\CMS\Cache\CacheControllerFactoryAwareTrait;
 use Joomla\CMS\Event\Model\AfterCleanCacheEvent;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Event\Model\PrepareFormEvent;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Database\DatabaseAwareInterface;
@@ -28,7 +30,7 @@ use Joomla\Registry\Registry;
 use Joomla\Utilities\ArrayHelper;
 
 /**
- * Cybersalt Template Cache Clear
+ * CS Style Cache Clear
  *
  * Empties Joomla's page cache (System - Page Cache) when a site template
  * style is saved (Save and Save & Close) or made the default, so visitors see
@@ -62,16 +64,17 @@ final class CsTemplateCacheClear extends CMSPlugin implements
     public static function getSubscribedEvents(): array
     {
         return [
-            'onContentPrepareForm' => 'onContentPrepareForm',
-            'onExtensionAfterSave' => 'onExtensionAfterSave',
-            'onContentCleanCache'  => 'onContentCleanCache',
+            'onContentPrepareForm'  => 'onContentPrepareForm',
+            'onExtensionBeforeSave' => 'onExtensionBeforeSave',
+            'onExtensionAfterSave'  => 'onExtensionAfterSave',
+            'onContentCleanCache'   => 'onContentCleanCache',
         ];
     }
 
     /**
      * Add the "Clear cache on save" tab to a site template style's edit form.
-     * Also runs when the form is validated on save (admin, API and the
-     * front-end Template Settings screen), so the value isn't filtered out.
+     * Also runs when the form is validated on save (admin and API), so the
+     * value isn't filtered out.
      */
     public function onContentPrepareForm(PrepareFormEvent $event): void
     {
@@ -94,17 +97,64 @@ final class CsTemplateCacheClear extends CMSPlugin implements
     }
 
     /**
+     * The front-end Template Settings screen has no switch, and an API request
+     * can leave it out. Joomla replaces all of a style's params with what was
+     * sent, so without this such a save would turn a switch that is off back on.
+     */
+    public function onExtensionBeforeSave(BeforeSaveEvent $event): void
+    {
+        $style = $event->getItem();
+
+        if ($event->getContext() !== 'com_templates.style'
+            || $event->getIsNew()
+            || (int) ($style->client_id ?? -1) !== 0
+        ) {
+            return;
+        }
+
+        try {
+            $params = new Registry($style->params ?? '');
+
+            if ($params->exists(self::FIELD)) {
+                return;
+            }
+
+            $id    = (int) $style->id;
+            $db    = $this->getDatabase();
+            $query = $db->createQuery()
+                ->select($db->quoteName('params'))
+                ->from($db->quoteName('#__template_styles'))
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER);
+
+            $stored = new Registry((string) $db->setQuery($query)->loadResult());
+        } catch (\Throwable $e) {
+            return;
+        }
+
+        if ($stored->exists(self::FIELD)) {
+            $params->set(self::FIELD, $stored->get(self::FIELD));
+            $style->params = $params->toString();
+        }
+    }
+
+    /**
      * Save and Save & Close on a template style (admin, Web Services API, and
      * the front-end Template Settings screen all save through the same model).
      */
     public function onExtensionAfterSave(AfterSaveEvent $event): void
     {
-        // A new style (Duplicate) can't be showing on the site yet.
-        if ($event->getContext() !== 'com_templates.style' || $event->getIsNew()) {
+        if ($event->getContext() !== 'com_templates.style') {
             return;
         }
 
         $style = $event->getItem();
+
+        // A new style (Duplicate) can't be showing on the site yet, unless it
+        // was made the default straight away (possible through the API).
+        if ($event->getIsNew() && (string) ($style->home ?? '0') === '0') {
+            return;
+        }
 
         if ((int) ($style->client_id ?? -1) !== 0) {
             return;
@@ -139,31 +189,30 @@ final class CsTemplateCacheClear extends CMSPlugin implements
             return;
         }
 
+        // With several styles ticked, Joomla uses the first one.
         $ids = array_filter(ArrayHelper::toInteger((array) $input->get('cid', [], 'array')));
+        $id  = (int) reset($ids);
 
-        if ($ids === []) {
+        if ($id <= 0) {
             return;
         }
 
         try {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('params'))
                 ->from($db->quoteName('#__template_styles'))
                 ->where($db->quoteName('client_id') . ' = 0')
-                ->whereIn($db->quoteName('id'), array_values($ids), ParameterType::INTEGER);
+                ->where($db->quoteName('id') . ' = :id')
+                ->bind(':id', $id, ParameterType::INTEGER);
 
-            $rows = (array) $db->setQuery($query)->loadColumn();
+            $params = $db->setQuery($query)->loadResult();
         } catch (\Throwable $e) {
             return;
         }
 
-        foreach ($rows as $params) {
-            if ($this->isSwitchedOn((string) $params)) {
-                $this->clearPageCache();
-
-                return;
-            }
+        if ($params !== null && $this->isSwitchedOn((string) $params)) {
+            $this->clearPageCache();
         }
     }
 
@@ -200,7 +249,7 @@ final class CsTemplateCacheClear extends CMSPlugin implements
 
         try {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('client_id'))
                 ->from($db->quoteName('#__template_styles'))
                 ->where($db->quoteName('id') . ' = :id')
@@ -226,8 +275,7 @@ final class CsTemplateCacheClear extends CMSPlugin implements
             return;
         }
 
-        $this->cleared = true;
-        $app           = $this->getApplication();
+        $app = $this->getApplication();
 
         try {
             $cache = $this->getCacheControllerFactory()->createCacheController('callback', [
@@ -238,6 +286,13 @@ final class CsTemplateCacheClear extends CMSPlugin implements
             $done = (bool) $cache->clean();
         } catch (\Throwable $e) {
             $done = false;
+        }
+
+        // A script that saves several styles in one go needs a clear for each.
+        $this->cleared = $done && !$app->isClient('cli');
+
+        if (!$done) {
+            Log::add('The page cache could not be emptied after a template style change.', Log::WARNING, 'cstemplatecacheclear');
         }
 
         // Only worth saying when there is a page cache to empty.

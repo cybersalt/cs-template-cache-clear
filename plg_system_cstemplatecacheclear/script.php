@@ -42,6 +42,14 @@ return new class () implements InstallerScriptInterface {
 
     public function preflight(string $type, InstallerAdapter $adapter): bool
     {
+        // Joomla 4 has no event classes for the forms this plugin joins, so it
+        // would break every edit screen there.
+        if ($type !== 'uninstall' && version_compare(JVERSION, '5.0', '<')) {
+            Factory::getApplication()->enqueueMessage(Text::sprintf('JLIB_INSTALLER_MINIMUM_JOOMLA', '5.0'), 'error');
+
+            return false;
+        }
+
         return true;
     }
 
@@ -67,7 +75,7 @@ return new class () implements InstallerScriptInterface {
     {
         try {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->update($db->quoteName('#__extensions'))
                 ->set($db->quoteName('enabled') . ' = 1')
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
@@ -83,7 +91,7 @@ return new class () implements InstallerScriptInterface {
     {
         try {
             $db    = $this->getDatabase();
-            $query = $db->getQuery(true)
+            $query = $db->createQuery()
                 ->select($db->quoteName('extension_id'))
                 ->from($db->quoteName('#__extensions'))
                 ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))

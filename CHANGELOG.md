@@ -1,6 +1,21 @@
 # Changelog
 
-All notable changes to Cybersalt Template Cache Clear.
+All notable changes to CS Style Cache Clear (called Cybersalt Template Cache Clear up to 1.0.0).
+
+## 1.0.1 (2026-12-22)
+
+### 🔧 Improvements
+- **New name**: the plugin is now called **CS Style Cache Clear** (it was Cybersalt Template Cache Clear). Nothing else about it moves: your settings stay, and updates arrive as before.
+- The settings page mentions Joomla's other cache (Global Configuration), which this plugin leaves alone.
+- When the page cache can't be emptied, that is written to Joomla's log.
+- The installer refuses Joomla versions older than 5.0, where the plugin can't work.
+
+### 🐛 Bug Fixes
+- **A switch that is off stays off**: saving a style from the front-end Template Settings screen, or through the Web Services API without sending the switch, turned **Clear cache on save** back on.
+- A new style that is created as the default through the Web Services API empties the cache.
+- Making a style the default with several styles ticked follows the switch of the style that becomes the default.
+- A script that saves several styles in one go clears the cache for each of them.
+- The card after installing shows "Save & Close" correctly.
 
 ## 1.0.0 (2026-12-03)
 
